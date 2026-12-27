@@ -1,6 +1,8 @@
 package main
 
 import (
+	"bytes"
+	"flag"
 	"go/token"
 	"go/types"
 	"testing"
@@ -8,6 +10,22 @@ import (
 	"github.com/stretchr/testify/assert"
 	"golang.org/x/tools/go/packages"
 )
+
+func TestUsage(t *testing.T) {
+	original := flag.CommandLine
+	t.Cleanup(func() { flag.CommandLine = original })
+	flag.CommandLine = flag.NewFlagSet("simplemock", flag.ContinueOnError)
+
+	var out bytes.Buffer
+	flag.CommandLine.SetOutput(&out)
+	flag.String("iface", "", "interface to mock")
+	usage()
+
+	assert.Contains(t, out.String(), "Usage: simplemock [-help] [-version] [-mock-name name] -iface interface -out outfile")
+	assert.Contains(t, out.String(), "Options:")
+	assert.Contains(t, out.String(), "-iface string")
+	assert.NotContains(t, out.String(), longHelp)
+}
 
 func TestTypeString(t *testing.T) {
 	ioReader := func() types.Type {
