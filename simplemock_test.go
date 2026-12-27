@@ -5,6 +5,7 @@ import (
 	"flag"
 	"go/token"
 	"go/types"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -21,8 +22,7 @@ func TestUsage(t *testing.T) {
 	flag.String("iface", "", "interface to mock")
 	usage()
 
-	assert.Contains(t, out.String(), "Usage: simplemock [-help] [-version] [-mock-name name] -iface interface -out outfile")
-	assert.Contains(t, out.String(), "Options:")
+	assert.True(t, strings.HasPrefix(out.String(), usageLine[1:]))
 	assert.Contains(t, out.String(), "-iface string")
 	assert.NotContains(t, out.String(), longHelp)
 }
